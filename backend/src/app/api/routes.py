@@ -1,7 +1,7 @@
 # app/api/routes.py
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
-from app.agents.crew import run_safety_check, run_nurse_triage
+from app.agents.crew import run_safety_check, run_nurse_triage, run_doctor_diagnosis
 
 router = APIRouter()
 
@@ -22,12 +22,15 @@ async def start_triage(data: PatientInput):
             }
             
         nurse_data = run_nurse_triage(data.report)
+
+        doctor_data = run_doctor_diagnosis(nurse_data)
         
         return {
             "status": "PROCESSED",
             "safety_check": safety_data,
             "triage_data": nurse_data,
-            "next_step": "Awaiting Diagnostic Doctor implementation" 
+            "diagnostic_evaluation": doctor_data,
+            "next_step": "Awaiting RAG & Medication Safety implementation"
         }
         
     except Exception as e:
