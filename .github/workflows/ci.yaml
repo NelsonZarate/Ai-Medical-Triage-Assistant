@@ -1,6 +1,6 @@
 name: CI Pipeline
 
-on: [push, pull_request]
+on: [push]
 
 jobs:
   build:
@@ -22,6 +22,6 @@ jobs:
 
     - name: Run lint
       run: ruff check .
-      
+
     - name: run tests
       run: make test
