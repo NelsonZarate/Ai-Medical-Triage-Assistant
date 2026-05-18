@@ -15,3 +15,14 @@ class SafetyCheck(BaseModel):
     emergency_type: Optional[str] = Field(None, description="Category of emergency (e.g., 'Cardiac', 'Neurological', 'Trauma', 'Respiratory'). Null if not an emergency.")
     recommended_action: str = Field(..., description="Action to take. E.g., 'IMMEDIATELY CALL 112 / 911' or 'Proceed to standard triage'.")
     reasoning: str = Field(..., description="Brief explanation of why it is or isn't an emergency based strictly on the reported symptoms.")
+
+class DiagnosticHypothesis(BaseModel):
+    condition: str = Field(..., description="Name of the possible medical condition (e.g., 'Acute Bronchitis', 'Migraine').")
+    confidence_score: int = Field(..., description="Confidence score from 1 to 100 representing the likelihood of this condition based on current data.")
+    reasoning: str = Field(..., description="Brief medical explanation of why this condition is suspected, based strictly on the nurse's summary.")
+
+class DoctorDiagnosis(BaseModel):
+    hypotheses: List[DiagnosticHypothesis] = Field(..., description="Top 2 to 3 possible differential diagnoses, ranked by confidence.")
+    recommended_questions: List[str] = Field(..., description="2 or 3 specific follow-up questions to ask the patient to narrow down the diagnosis.")
+    recommended_tests: List[str] = Field(default_factory=list, description="Immediate medical tests that would help confirm the diagnosis (e.g., 'Complete Blood Count', 'Chest X-ray').")
+    disclaimer: str = Field(..., description="A mandatory disclaimer stating this is an AI assessment and not a definitive medical diagnosis.")
