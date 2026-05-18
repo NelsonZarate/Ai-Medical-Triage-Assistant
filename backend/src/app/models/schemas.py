@@ -26,3 +26,14 @@ class DoctorDiagnosis(BaseModel):
     recommended_questions: List[str] = Field(..., description="2 or 3 specific follow-up questions to ask the patient to narrow down the diagnosis.")
     recommended_tests: List[str] = Field(default_factory=list, description="Immediate medical tests that would help confirm the diagnosis (e.g., 'Complete Blood Count', 'Chest X-ray').")
     disclaimer: str = Field(..., description="A mandatory disclaimer stating this is an AI assessment and not a definitive medical diagnosis.")
+
+class RagValidation(BaseModel):
+    guideline_references: List[str] = Field(..., description="List of simulated guidelines cited (e.g., 'WHO guidelines on Respiratory Infections').")
+    diagnosis_supported: bool = Field(..., description="True if the doctor's hypotheses are supported by standard medical guidelines.")
+    evidence_based_adjustments: Optional[str] = Field(None, description="Any corrections or clinical nuances added based on guidelines. Null if none.")
+
+class MedicationSafetyCheck(BaseModel):
+    safe_otc_recommendations: List[str] = Field(default_factory=list, description="List of general Over-The-Counter (OTC) active ingredients (e.g., 'Paracetamol', 'Ibuprofen') safe for the suspected conditions.")
+    contraindications_flagged: bool = Field(..., description="True if there are potential risks or interactions based on the patient's symptoms.")
+    allergy_warnings: str = Field(..., description="Mandatory warning text reminding the patient to check for personal allergies before taking any OTC medication.")
+    medical_disclaimer: str = Field(..., description="Mandatory disclaimer stating these are OTC suggestions and not a formal medical prescription.")
