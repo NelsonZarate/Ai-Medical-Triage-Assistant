@@ -5,12 +5,11 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-triage_llm = LLM(
-    model="groq/llama3-70b-8192", 
+safety_llm = LLM(
+    model="groq/llama-3.3-70b-versatile", 
     api_key=os.getenv("GROQ_API_KEY")
 )
 
-# 1. Agent Definition
 safety_agent = Agent(
     role='Medical Safety Boundary and Emergency Dispatcher',
     goal='Instantly identify critical, life-threatening symptoms that require immediate emergency services and bypass standard triage.',

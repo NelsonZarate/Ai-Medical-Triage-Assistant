@@ -43,9 +43,8 @@ migrations:
 	docker exec -it (image name) poetry run alembic -c backend/alembic.ini upgrade head
 
 test:
-	docker exec -it (image name) poetry run pytest
+	docker exec -it ai-medical-triage-assistant-api poetry run pytest
 
-install:
-	poetry install
+crewai:
+	docker compose exec -it api uv run backend/src/app/agents/crew.py run
 	
-setup: install up migrations create_admin popular test 
