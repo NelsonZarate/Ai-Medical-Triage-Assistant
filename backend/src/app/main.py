@@ -1,7 +1,8 @@
 import uvicorn
 from fastapi import FastAPI
 from dotenv import load_dotenv
-from app.api.routes import router
+from app.api.triage import router as triage_router
+from app.api.user import router as user_router
 
 load_dotenv()
 
@@ -11,7 +12,8 @@ app = FastAPI(
     version="1.0.0"
 )
 
-app.include_router(router, prefix="/api/v1")
+app.include_router(triage_router, prefix="/api/v1")
+app.include_router(user_router, prefix="/api/v1")
 
 if __name__ == "__main__":
 

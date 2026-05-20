@@ -1,5 +1,4 @@
-# app/api/routes.py
-from fastapi import APIRouter, HTTPException
+from fastapi import HTTPException, APIRouter, Depends
 from pydantic import BaseModel
 from typing import Optional
 from app.agents.crew import (
@@ -9,6 +8,8 @@ from app.agents.crew import (
     run_rag_validation,
     run_medication_safety
 )
+from app.database.database_engine import get_db
+from sqlalchemy.orm import Session
 
 router = APIRouter()
 
@@ -17,7 +18,7 @@ class PatientInput(BaseModel):
     conversation_history: Optional[str] = ""
 
 @router.post("/triage")
-async def start_triage(data: PatientInput):
+async def start_triage(data: PatientInput, db: Session = Depends(get_db)):
     try:
  
         full_context = f"Conversation History: {data.conversation_history}\nPatient's New Reply: {data.report}" if data.conversation_history else data.report

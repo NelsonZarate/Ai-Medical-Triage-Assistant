@@ -93,3 +93,14 @@ def get_db():
         yield db
     finally:
         db.close()
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    app.state.db = TriageDatabaseService()
+    yield
+
+app = FastAPI(lifespan=lifespan)
+
+export Database
+export get_db
