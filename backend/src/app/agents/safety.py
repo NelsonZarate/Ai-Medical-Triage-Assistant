@@ -10,7 +10,6 @@ safety_llm = LLM(
     api_key=os.getenv("GROQ_API_KEY")
 )
 
-# 1. Agent Definition
 safety_agent = Agent(
     role='Medical Safety Boundary and Emergency Dispatcher',
     goal='Instantly identify critical, life-threatening symptoms that require immediate emergency services and bypass standard triage.',

@@ -7,6 +7,24 @@ from app.agents.medication import medication_agent, get_medication_task
 import json
 
 
+def _ask_follow_up_questions(questions: list[str]) -> dict:
+    answers = []
+    for question in questions:
+        answer = input(f"{question} ").strip()
+        if answer:
+            answers.append(f"{question} {answer}")
+    return {
+        "follow_up_answers": answers,
+    }
+
+
+def _build_follow_up_context(initial_report: str, follow_up_payload: dict) -> str:
+    return (
+        f"Initial patient report: {initial_report}\n"
+        f"Follow-up answers: {json.dumps(follow_up_payload, ensure_ascii=False)}"
+    )
+
+
 def run_safety_check(patient_report: str):
     safety_task = get_safety_task(patient_report)
     
@@ -62,27 +80,52 @@ if __name__ == "__main__":
     print("Escreve os sintomas ou o relatório do paciente abaixo.")
     print("--------------------------------------------------")
     
-    # Pergunta ao utilizador os sintomas no terminal
-    relatorio_paciente = input("📝 Relatório do Paciente: ")
-    
-    if relatorio_paciente.strip():
+    # Ask the user for symptoms in the terminal
+    patient_input = input("📝 Patient Report: ")
+
+    if patient_input.strip():
         try:
-            print("\n🛡️ 1. A iniciar verificação de segurança (Safety Check)...")
-            # Se as tuas funções devolvem JSON string em vez de dict, 
-            # podes precisar de ajustar o json.loads conforme o teu retorno.
-            resultado_safety = run_safety_check(relatorio_paciente)
-            print("Resultado Safety:", resultado_safety)
+            print("\n🛡️ 1. Starting safety check...")
+            safety_result = run_safety_check(patient_input)
+            print("Safety Result:", safety_result)
             
-            print("\n📋 2. A iniciar triagem da Enfermeira (Nurse Triage)...")
-            resultado_triagem = run_nurse_triage(relatorio_paciente)
-            print("Resultado Triagem:", resultado_triagem)
+            print("\n📋 2. Starting nurse triage...")
+            triage_context = patient_input
+            triage_result = None
+
+            for round_idx in range(3):
+                triage_result = run_nurse_triage(triage_context)
+
+                if not triage_result.get("needs_more_info"):
+                    break
+
+                questions = triage_result.get("questions_for_patient", [])
+                if not questions:
+                    break
+
+                print("\nThe nurse needs more information before continuing:")
+                for q in questions:
+                    print(f"- {q}")
+
+                follow_up_payload = _ask_follow_up_questions(questions)
+                triage_context = _build_follow_up_context(triage_context, follow_up_payload)
+
+                if round_idx < 2:
+                    print("\n🔁 Re-running triage with additional answers...")
+
+            if triage_result is None or triage_result.get("needs_more_info"):
+                print("\n❌ Still missing information after follow-up questions.")
+                print("Pending questions:", [] if triage_result is None else triage_result.get("questions_for_patient", []))
+                raise ValueError("Triage incomplete after follow-up.")
+
+            print("Triage Result:", triage_result)
             
-            print("\n👨‍⚕️ 3. A iniciar diagnóstico do Médico (Doctor Diagnosis)...")
-            resultado_medico = run_doctor_diagnosis(resultado_triagem)
-            print("\n🎯 === DIAGNÓSTICO FINAL ===")
-            print(resultado_medico)
+            print("\n👨‍⚕️ 3. Starting doctor diagnosis...")
+            doctor_result = run_doctor_diagnosis(triage_result)
+            print("\n🎯 === FINAL DIAGNOSIS ===")
+            print(doctor_result)
             
-        except Exception as e:
-            print(f"\n❌ Ocorreu um erro durante a execução: {e}")
+        except Exception as e:                    
+            print(f"\n❌ An error occurred during execution: {e}")
     else:
-        print("❌ Relatório inválido ou vazio.")
+        print("❌ Invalid or empty report.")

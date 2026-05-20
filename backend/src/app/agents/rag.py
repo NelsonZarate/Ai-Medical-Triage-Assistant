@@ -8,11 +8,11 @@ load_dotenv()
 
 
 
-# 1. Create a Mock RAG Tool
+
 @tool("Search Medical Guidelines")
 def search_medical_guidelines(query: str) -> str:
-    """Useful to search for WHO or NICE medical guidelines based on a condition."""
-    # This simulates a vector database retrieval (RAG)
+    """Search the simulated medical guidelines knowledge base for a query."""
+
     return """
     SIMULATED GUIDELINES DATABASE RESULT:
     - NICE Guidelines: For acute sore throat, paracetamol or ibuprofen are first-line OTC treatments. Antibiotics only if Strep A is highly suspected.

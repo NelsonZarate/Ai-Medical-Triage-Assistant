@@ -2,13 +2,17 @@ from pydantic import BaseModel, Field
 from typing import List, Optional
 
 class NurseSummary(BaseModel):
-    chief_complaint: str = Field(..., description="The patient's main complaint in a few words.")
-    duration: str = Field(..., description="How long the patient has been experiencing the symptoms.")
+    chief_complaint: Optional[str] = Field(None, description="The patient's main complaint in a few words.")
+    pain_location: Optional[str] = Field(None, description="Exact location of the pain or symptom.")
+    duration: Optional[str] = Field(None, description="How long the patient has been experiencing the symptoms.")
     pain_level: Optional[int] = Field(None, description="Reported pain level (1 to 10). Null if not reported.")
+    age: Optional[int] = Field(None, description="Patient age, if reported.")
+    sex: Optional[str] = Field(None, description="Patient sex or gender, if reported.")
+    pain_cause: Optional[str] = Field(None, description="Likely trigger or cause, such as trauma, exertion, or spontaneous onset.")
     secondary_symptoms: List[str] = Field(default_factory=list, description="Additional symptoms described by the patient.")
     red_flags: bool = Field(..., description="True if there are high-risk signs (e.g., severe shortness of breath, crushing chest pain, profuse bleeding).")
-    needs_more_info: bool = Field(..., description="True if crucial information is missing, such as the chief complaint or duration.")
-
+    needs_more_info: bool = Field(..., description="True if crucial information is missing (e.g., duration, pain level, cause of pain, age, or gender).")
+    questions_for_patient: List[str] = Field(default_factory=list, description="List of 1 to 3 direct questions to ask the patient if needs_more_info is True.")
 
 class SafetyCheck(BaseModel):
     is_emergency: bool = Field(..., description="True if life-threatening symptoms are detected (e.g., crushing chest pain, stroke signs, severe bleeding).")
@@ -36,4 +40,7 @@ class MedicationSafetyCheck(BaseModel):
     safe_otc_recommendations: List[str] = Field(default_factory=list, description="List of general Over-The-Counter (OTC) active ingredients (e.g., 'Paracetamol', 'Ibuprofen') safe for the suspected conditions.")
     contraindications_flagged: bool = Field(..., description="True if there are potential risks or interactions based on the patient's symptoms.")
     allergy_warnings: str = Field(..., description="Mandatory warning text reminding the patient to check for personal allergies before taking any OTC medication.")
-    medical_disclaimer: str = Field(..., description="Mandatory disclaimer stating these are OTC suggestions and not a formal medical prescription.")
+    patient_friendly_response: str = Field(
+        ..., 
+        description="The final, empathetic, and easy-to-understand message written directly to the patient in Portuguese. It must first address the recommended safe OTC medication, then explain the possible conditions in simple terms, and end with the required safety warnings."
+    )

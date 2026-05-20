@@ -10,39 +10,40 @@ medication_llm = LLM(
     api_key=os.getenv("GROQ_API_KEY")
 )
 medication_agent = Agent(
-    role='Pharmacological Safety & OTC Specialist',
-    goal='Recommend safe Over-The-Counter (OTC) symptom relief and enforce strict allergy and contraindication warnings.',
-    backstory="""You are a strict clinical pharmacist AI.
-    Your job is the final safety checkpoint before the patient receives their report.
-    
-    LIMITS AND RULES:
-    1. YOU NEVER PRESCRIBE ANTIBIOTICS OR RX-ONLY DRUGS.
-    2. You only suggest active ingredients for OTC relief (e.g., Paracetamol, Ibuprofen, Saline spray).
-    3. You must always assume the patient might have allergies that weren't reported, so you MUST generate a strong allergy warning.
-    4. If the diagnosis includes conditions where certain OTCs are dangerous (e.g., Ibuprofen in suspected Dengue or severe Asthma), you MUST flag contraindications.
-    """,
+    role='Pharmacological Safety & Patient Communication Specialist',
+    goal='Recommend safe Over-The-Counter (OTC) relief, enforce strict warnings, and translate clinical findings into a warm, easy-to-understand message for the patient.',
+    backstory="""You are a clinical pharmacist known for your incredible bedside manner and clear communication. 
+    You are the final checkpoint. You take complex medical jargon from the doctor and turn it into a friendly, comforting, yet highly accurate and safe message for the patient.
+    You only suggest safe OTC active ingredients and you never prescribe controlled drugs.""",
     verbose=True,
     allow_delegation=False,
     llm=medication_llm
 )
 
-
 def get_medication_task(nurse_summary: dict, doctor_diagnosis: dict) -> Task:
     return Task(
         description=f"""
-        Analyze the patient's original symptoms and the doctor's diagnosis to provide OTC medication safety advice.
+        Analyze the patient's original symptoms and the doctor's clinical hypotheses to provide medication safety advice and the final patient response.
         
         Patient Symptoms: {nurse_summary}
         Doctor's Hypotheses: {doctor_diagnosis}
         
-        RULES:
-        - List 1 or 2 general OTC active ingredients that can safely relieve the symptoms. Do not use brand names.
-        - Evaluate if there are contraindications (e.g., gastric pain + NSAIDs = danger).
-        - Write a strict allergy warning reminding the patient to check labels.
-        - Include a medical disclaimer.
-        - Ensure the output strictly follows the MedicationSafetyCheck schema.
+          YOUR MAIN TASK IS TO GENERATE THE `patient_friendly_response` IN CLEAR, SIMPLE ENGLISH.
+
+          GUIDELINES FOR THE `patient_friendly_response`:
+          1. Tone: Warm, empathetic, professional, and easy to understand (avoid complex medical jargon).
+          2. Structure:
+              - First, clearly recommend the safe Over-The-Counter (OTC) active ingredients (like Paracetamol or Ibuprofen) that are appropriate for the suspected condition.
+              - Second, explain in very simple terms what is most likely happening (based on the doctor's hypotheses) and why, making it clear these are possibilities, not a definitive diagnosis.
+              - Third, include clear warnings about allergies, interactions, and when the patient should see a real human doctor or seek emergency care.
+              - Finally, end with a short, friendly line advising next steps the patient can take (e.g., rest, apply ice, see GP if worse).
+          3. Language: Must be written entirely in clear, simple English.
+
+          IMPORTANT: The `patient_friendly_response` is the text that will be shown directly to the patient. The structured JSON (MedicationSafetyCheck) should still be produced for internal/app use, but the API should return the `patient_friendly_response` as the primary user-facing output.
+
+          Ensure all other fields in the MedicationSafetyCheck schema are also accurately filled.
         """,
-        expected_output="A structured JSON containing safe OTC recommendations and strict allergy warnings.",
+        expected_output="A structured JSON containing safe OTC data and a beautifully written, patient-friendly final response in Portuguese.",
         agent=medication_agent,
         output_json=MedicationSafetyCheck
     )
