@@ -47,4 +47,5 @@ test:
 
 crewai:
 	docker compose exec -it api uv run backend/src/app/agents/crew.py run
-	
+
+ci: setup up test
