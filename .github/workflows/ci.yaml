@@ -20,6 +20,9 @@ jobs:
     - name: runs the setup for env  
       run: make setup
 
+    - name: Install dependencies
+      run: uv sync
+      
     - name: Run lint
       run: ruff check .
 
