@@ -1,12 +1,11 @@
-from sqlalchemy import create_engine, select
+from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, Session
-from sqlalchemy.exc import IntegrityError
 from datetime import datetime, timezone
 import uuid
 from app.core.settings import settings
-from app.models.triage import TriageCreate, AgentUpdate
+from app.models.triage import TriageCreate
 from app.database.db_models import TriageTable
-from fastapi import FastAPI, HTTPException, Depends
+from fastapi import FastAPI
 from contextlib import asynccontextmanager
 
 DATABASE_URL = (

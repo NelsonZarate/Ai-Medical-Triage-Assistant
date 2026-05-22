@@ -1,7 +1,6 @@
 from pydantic import BaseModel, Field
 from typing import List, Optional, Any
 from datetime import datetime
-from app.database.db_models import TriageTable
 
 class TriageCreate(BaseModel):
     """Contrato para criar uma nova triagem."""

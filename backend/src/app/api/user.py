@@ -1,6 +1,5 @@
 from fastapi import APIRouter, HTTPException,Depends
 from app.utils.auth import create_access_token
-from app.agents.crew import run_safety_check, run_nurse_triage, run_doctor_diagnosis
 from app.database.database_engine import get_db
 from sqlalchemy.orm import Session
 from app.models.user import UserCreate, UserLogin

@@ -1,7 +1,6 @@
 from sqlalchemy import Column, String, Integer, Boolean, JSON, DateTime, ForeignKey
 from sqlalchemy.orm import relationship
 from datetime import datetime, timezone
-import uuid
 
 from app.database.base import Base
 
