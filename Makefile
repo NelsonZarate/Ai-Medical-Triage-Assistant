@@ -12,7 +12,7 @@ setup: check-uv venv install
 
 venv:
 	@echo "🚀 Criando ambiente virtual..."
-	uv venv $(VENV)
+	uv venv $(VENV) --clear
 # source .venv/bin/activate
 
 install:
