@@ -3,11 +3,12 @@ from functools import lru_cache
 
 
 class Settings(BaseSettings):
-    OPENAI_API_KEY: str
+    secret_key: str
+    algorithm: str
+    access_token_expire_minutes: int
 
-    ENVIRONMENT: str
-    PORT: int
-    
+
+
     database_driver: str
     database_username: str
     database_password: str
@@ -15,6 +16,12 @@ class Settings(BaseSettings):
     database_port: int
     database_name: str
 
+    openai_api_key: str
+
+    environment: str
+    port: int
+    
+    database_url: str = None
     class Config:
         env_file = ".env"
 

@@ -3,13 +3,12 @@ from sqlalchemy.orm import sessionmaker, Session
 from sqlalchemy.exc import IntegrityError
 from datetime import datetime, timezone
 import uuid
-
-# Imports do teu projeto
 from app.core.settings import settings
-from app.models.triage import TriageCreate, AgentUpdate # Teus Schemas Pydantic
-from app.database.db_models import TriageTable # Importa a tabela REAL
+from app.models.triage import TriageCreate, AgentUpdate
+from app.database.db_models import TriageTable
+from fastapi import FastAPI, HTTPException, Depends
+from contextlib import asynccontextmanager
 
-# 1. Configuração da Engine (O Motor)
 DATABASE_URL = (
     f"{settings.database_driver}://"
     f"{settings.database_username}:{settings.database_password}@"
@@ -101,6 +100,3 @@ async def lifespan(app: FastAPI):
     yield
 
 app = FastAPI(lifespan=lifespan)
-
-export Database
-export get_db

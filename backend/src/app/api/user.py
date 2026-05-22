@@ -1,9 +1,12 @@
-from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel
+from fastapi import APIRouter, HTTPException,Depends
+from app.utils.auth import create_access_token
 from app.agents.crew import run_safety_check, run_nurse_triage, run_doctor_diagnosis
 from app.database.database_engine import get_db
 from sqlalchemy.orm import Session
-from app.models.user import AuthService, UserCreate, UserLogin
+from app.models.user import UserCreate, UserLogin
+from app.services.authService import AuthService
+
+
 
 
 router = APIRouter(prefix="/auth", tags=["users"])
@@ -27,10 +30,10 @@ async def register_user(user_data: UserCreate, db: Session = Depends(get_db)):
 async def login_user(login_data: UserLogin, db: Session = Depends(get_db)):
     try:
         auth_service = AuthService()
-        user = auth_service.check_user_exists(login_data.email, db)
-        if not user or user.password_hash != login_data.password:
+        user = auth_service.login_user(login_data.email, login_data.password, db)
+        if not user:
             raise HTTPException(status_code=401, detail="Credenciais inválidas")
-        
+
         access_token = create_access_token({"sub": user.email})
         return {"status": "success", "user_id": user.id, "access_token": access_token}
     except Exception as e:

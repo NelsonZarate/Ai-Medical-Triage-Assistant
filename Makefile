@@ -34,16 +34,16 @@ it:
 	docker compose run -it api bash
 
 current:
-	docker exec -it (image name) poetry run alembic -c backend/alembic.ini current
+	docker compose exec -it api uv run alembic -c backend/alembic.ini current
 
 migrate:
-	docker exec -it (image name) poetry run alembic -c backend/alembic.ini revision --autogenerate -m "${m}"
+	docker compose exec -it api uv run alembic -c backend/alembic.ini revision --autogenerate -m "${m}"
 
 migrations:
-	docker exec -it (image name) poetry run alembic -c backend/alembic.ini upgrade head
+	docker compose exec -it api uv run alembic -c backend/alembic.ini upgrade head
 
 test:
-	docker exec -it ai-medical-triage-assistant-api poetry run pytest
+	docker compose exec -it api uv run pytest
 
 crewai:
 	docker compose exec -it api uv run backend/src/app/agents/crew.py run

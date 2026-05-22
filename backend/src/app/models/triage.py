@@ -1,5 +1,7 @@
 from pydantic import BaseModel, Field
-from typing import List, Optional
+from typing import List, Optional, Any
+from datetime import datetime
+from app.database.db_models import TriageTable
 
 class TriageCreate(BaseModel):
     """Contrato para criar uma nova triagem."""
@@ -16,20 +18,18 @@ class TriageResponse(BaseModel):
     """Contrato do que o Frontend recebe de volta."""
     id: str
     patient_name: str
-    status: str # IN_PROGRESS, SAFETY_PASSED, BLOCKED_EMERGENCY, COMPLETED
+    status: str 
     
-    # Detalhes que vão sendo preenchidos pelos Agentes
     initial_symptoms: List[str]
     is_allowed: bool
     safety_observations: Optional[str] = None
     suggested_diagnosis: Optional[str] = None
-    medication_warnings: Optional[Dict[str, Any]] = None # Pode ser um JSON complexo
+    medication_warnings: Optional[dict[str, Any]] = None
     
     created_at: datetime
     completed_at: Optional[datetime] = None
 
     class Config:
-        # ISTO É MAGIA: Diz ao Pydantic para ler diretamente dos teus db_models (SQLAlchemy)
         from_attributes = True
         
         

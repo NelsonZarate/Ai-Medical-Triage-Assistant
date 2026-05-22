@@ -1,9 +1,10 @@
 from sqlalchemy import Column, String, Integer, Boolean, JSON, DateTime, ForeignKey
-from sqlalchemy.orm import declarative_base, relationship
+from sqlalchemy.orm import relationship
 from datetime import datetime, timezone
 import uuid
 
-Base = declarative_base()
+from app.database.base import Base
+
 
 class UserTable(Base):
     __tablename__ = "users"

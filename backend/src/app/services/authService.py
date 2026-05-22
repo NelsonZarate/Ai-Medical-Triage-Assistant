@@ -4,7 +4,7 @@ from app.database.database_engine import get_db
 from fastapi import Depends
 from app.utils.validation import hash_password, verify_password
 from app.models.user import UserCreate
-from app.utils.jwt import create_access_token
+from app.utils.auth import create_access_token
 
 class AuthService:
 
