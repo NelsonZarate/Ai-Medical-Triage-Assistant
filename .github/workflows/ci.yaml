@@ -22,9 +22,9 @@ jobs:
 
     - name: Install dependencies
       run: uv sync
-      
+
     - name: Run lint
-      run: ruff check .
+      run: uv run ruff check .
 
     - name: run tests
       run: make test
