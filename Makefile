@@ -1,4 +1,4 @@
-.PHONY: setup venv install clean run-dev
+.PHONY: setup venv install clean run-dev env check-uv down up it current migrate migrations test test-local test-docker lint build ci
 
 # Variáveis
 VENV = .venv
@@ -32,6 +32,8 @@ down:
 	docker compose down -v --remove-orphans
 up: 
 	docker compose up --build api database adminer
+build:
+	docker compose build api database adminer
 
 it:
 	docker compose run -it api bash
@@ -48,7 +50,16 @@ migrations:
 test:
 	docker compose exec -it api uv run pytest
 
+test-local:
+	uv run pytest
+
+test-docker:
+	docker compose exec -it api uv run pytest
+
+lint:
+	uv run ruff check .
+
 crewai:
 	docker compose exec -it api uv run backend/src/app/agents/crew.py run
 
-ci: setup up test
+ci: setup lint test-local build
