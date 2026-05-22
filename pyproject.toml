@@ -7,6 +7,8 @@ requires-python = ">=3.12,<3.13"
 dependencies = [
     "alembic>=1.18.4",
     "crewai>=1.14.4",
+    "bcrypt==4.0.1",
+    "passlib",
     "dotenv>=0.9.9",
     "fastapi>=0.136.1",
     "litellm>=1.85.0",
@@ -26,3 +28,6 @@ dev = [
     "pytest>=9.0.3",
     "ruff>=0.15.12",
 ]
+
+[tool.pytest.ini_options]
+testpaths = ["backend/src/tests"]

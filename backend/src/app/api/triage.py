@@ -35,7 +35,7 @@ async def start_triage(data: PatientInput, db: Session = Depends(get_db)):
         nurse_data = run_nurse_triage(full_context)
         
 
-        if nurse_data.get("needs_more_info") == True:
+        if nurse_data.get("needs_more_info"):
             return {
                 "status": "AWAITING_USER_REPLY",
                 "nurse_questions": nurse_data.get("questions_for_patient", []),
@@ -43,7 +43,7 @@ async def start_triage(data: PatientInput, db: Session = Depends(get_db)):
             }
 
         doctor_data = run_doctor_diagnosis(nurse_data)
-        rag_data = run_rag_validation(doctor_data)
+        run_rag_validation(doctor_data)
         medication_data = run_medication_safety(nurse_data, doctor_data)
 
         patient_message = medication_data.get("patient_friendly_response") if isinstance(medication_data, dict) else None

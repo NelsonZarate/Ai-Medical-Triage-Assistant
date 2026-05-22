@@ -1,4 +1,5 @@
-import jwt,os
+import jwt
+import os
 import datetime
 from fastapi import HTTPException, status
 from dotenv import load_dotenv
