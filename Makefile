@@ -5,10 +5,13 @@ VENV = .venv
 PYTHON = $(VENV)/bin/python
 UV = $(shell which uv)
 
+env:
+	cp .env.example .env
+	
 check-uv:
 	@command -v uv >/dev/null 2>&1 || { echo >&2 "Instala o 'uv' para maior rapidez: https://github.com/astral-sh/uv"; }
 
-setup: check-uv venv install
+setup: check-uv venv env install
 
 venv:
 	@echo "🚀 Criando ambiente virtual..."
