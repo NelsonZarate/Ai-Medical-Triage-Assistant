@@ -16,7 +16,7 @@ class Settings(BaseSettings):
     database_port: int
     database_name: str
 
-    openai_api_key: str
+    groq_api_key: str
 
     environment: str
     port: int

@@ -1,6 +1,6 @@
 services:
   api:
-    build: 
+    build:
       context: .
       dockerfile: ./backend/ops/backend.Dockerfile
     volumes:
@@ -16,6 +16,7 @@ services:
       DATABASE_HOST: ${database_host}
       DATABASE_PORT: ${database_port}
       DATABASE_NAME: ${database_name}
+      GROQ_API_KEY: ${groq_api_key}
     depends_on:
       database:
         condition: service_healthy
@@ -31,7 +32,7 @@ services:
       - ./frontend/conf.d/:/etc/nginx/conf.d/
     networks:
       - app-network
-      
+
   database:
     image: postgres:17
     restart: always
@@ -42,7 +43,7 @@ services:
       POSTGRES_USER: ${database_username}
       POSTGRES_DB: ${database_name}
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${database_username} -d ${database_name}"]
+      test: [ "CMD-SHELL", "pg_isready -U ${database_username} -d ${database_name}" ]
       interval: 5s
       timeout: 5s
       retries: 5

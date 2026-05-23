@@ -19,9 +19,10 @@ const authSubmit = document.getElementById("authSubmit");
 const authFeedback = document.getElementById("authFeedback");
 const sessionPill = document.getElementById("sessionPill");
 const apiStatus = document.getElementById("apiStatus");
+const signOutButton = document.getElementById("signOutButton");
 
 const state = {
-  conversation: [],
+  conversation: JSON.parse(localStorage.getItem("medtriage_conversation")) || [],
   authMode: "signup",
   token: localStorage.getItem("medtriage_token") || "",
   email: localStorage.getItem("medtriage_email") || "",
@@ -29,6 +30,15 @@ const state = {
 
 function setSessionBadge() {
   sessionPill.textContent = state.email ? `Signed in: ${state.email}` : "Guest mode";
+  if (state.email) {
+    openSignInButton.style.display = "none";
+    openSignUpButton.style.display = "none";
+    signOutButton.style.display = "inline-flex";
+  } else {
+    openSignInButton.style.display = "inline-flex";
+    openSignUpButton.style.display = "inline-flex";
+    signOutButton.style.display = "none";
+  }
 }
 
 function setAuthMode(mode) {
@@ -214,6 +224,7 @@ function setComposerBusy(isBusy) {
 
 function addConversationTurn(role, content) {
   state.conversation.push({ role, content });
+  localStorage.setItem("medtriage_conversation", JSON.stringify(state.conversation));
 }
 
 async function fetchJson(url, options) {
@@ -354,16 +365,23 @@ function handlePromptClick(event) {
 }
 
 function initializeChat() {
-  const welcome = document.createElement("article");
-  welcome.className = "message assistant";
-  const meta = document.createElement("div");
-  meta.className = "message-meta";
-  meta.textContent = "Triage AI";
-  const body = document.createElement("div");
-  body.className = "message-content";
-  body.textContent = "Olá. Descreve os sintomas, a duração, a intensidade e qualquer sinal de alarme. Vou devolver uma triagem clara e segura.";
-  welcome.append(meta, body);
-  messageList.appendChild(welcome);
+  messageList.innerHTML = "";
+  if (state.conversation.length === 0) {
+    const welcome = document.createElement("article");
+    welcome.className = "message assistant";
+    const meta = document.createElement("div");
+    meta.className = "message-meta";
+    meta.textContent = "Triage AI";
+    const body = document.createElement("div");
+    body.className = "message-content";
+    body.textContent = "Olá. Descreve os sintomas, a duração, a intensidade e qualquer sinal de alarme. Vou devolver uma triagem clara e segura.";
+    welcome.append(meta, body);
+    messageList.appendChild(welcome);
+  } else {
+    state.conversation.forEach(turn => {
+      addTextMessage(turn.role, turn.content);
+    });
+  }
   scrollMessagesToBottom();
 }
 
@@ -379,8 +397,8 @@ function initializeAuth() {
 function bindEvents() {
   composerForm.addEventListener("submit", handleComposerSubmit);
   clearChatButton.addEventListener("click", () => {
-    messageList.innerHTML = "";
     state.conversation = [];
+    localStorage.removeItem("medtriage_conversation");
     initializeChat();
   });
   document.querySelectorAll(".prompt-chip").forEach((chip) => {
@@ -388,6 +406,13 @@ function bindEvents() {
   });
   openSignUpButton.addEventListener("click", () => openAuthModal("signup"));
   openSignInButton.addEventListener("click", () => openAuthModal("login"));
+  signOutButton.addEventListener("click", () => {
+    state.token = "";
+    state.email = "";
+    localStorage.removeItem("medtriage_token");
+    localStorage.removeItem("medtriage_email");
+    setSessionBadge();
+  });
   closeAuthModalButton.addEventListener("click", closeAuthModal);
   authModal.addEventListener("click", (event) => {
     if (event.target === authModal) {
@@ -407,7 +432,7 @@ function bindEvents() {
 
 async function pingApi() {
   try {
-    const response = await fetch(`${API_BASE}/docs`, { method: "GET" });
+    const response = await fetch(`${API_BASE}/health`, { method: "GET" });
     apiStatus.textContent = response.ok ? "API online" : "API offline";
   } catch {
     apiStatus.textContent = "API offline";

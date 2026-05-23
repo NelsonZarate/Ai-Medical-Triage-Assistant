@@ -14,8 +14,8 @@
       href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="styles.css" />
-    <script defer src="script.js"></script>
+    <link rel="stylesheet" href="styles/styles.css" />
+    <script defer src="scripts/script.js"></script>
   </head>
   <body>
     <div class="background-orb orb-a"></div>
@@ -36,6 +36,7 @@
         <span class="session-pill" id="sessionPill">Guest mode</span>
         <button class="ghost-button" id="openSignIn" type="button">Sign in</button>
         <button class="primary-button" id="openSignUp" type="button">Sign up</button>
+        <button class="ghost-button hidden" id="signOutButton" type="button" style="display: none;">Sign out</button>
       </nav>
     </header>
 
@@ -53,7 +54,6 @@
         <div class="chat-header">
           <div>
             <p class="chat-title">Clinical triage chat</p>
-            <p class="chat-subtitle">Interface inspirada em Gemini e ChatGPT, com foco em saúde.</p>
           </div>
           <div class="chat-header-actions">
             <button class="soft-button" id="clearChat" type="button">Clear</button>

@@ -31,7 +31,7 @@ clean:
 down: 
 	docker compose down -v --remove-orphans
 up: 
-	docker compose up --build api database adminer
+	docker compose up --build api database adminer frontend
 build:
 	docker compose build api database adminer
 

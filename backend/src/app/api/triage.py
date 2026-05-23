@@ -17,6 +17,10 @@ class PatientInput(BaseModel):
     report: str
     conversation_history: Optional[str] = ""
 
+@router.get("/health", tags=["Health"])
+async def health_check():
+    return {"status": "ok"}
+
 @router.post("/triage")
 async def start_triage(data: PatientInput, db: Session = Depends(get_db)):
     try:
