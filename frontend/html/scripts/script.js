@@ -21,11 +21,22 @@ const sessionPill = document.getElementById("sessionPill");
 const apiStatus = document.getElementById("apiStatus");
 const signOutButton = document.getElementById("signOutButton");
 
+function loadJson(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
 const state = {
-  conversation: JSON.parse(localStorage.getItem("medtriage_conversation")) || [],
+  conversation: loadJson("medtriage_conversation", []),
   authMode: "signup",
   token: localStorage.getItem("medtriage_token") || "",
   email: localStorage.getItem("medtriage_email") || "",
+  triageFacts: loadJson("medtriage_facts", {}),
+  pendingQuestion: localStorage.getItem("medtriage_pending_question") || "",
 };
 
 function setSessionBadge() {
@@ -227,6 +238,106 @@ function addConversationTurn(role, content) {
   localStorage.setItem("medtriage_conversation", JSON.stringify(state.conversation));
 }
 
+function persistTriageFacts() {
+  localStorage.setItem("medtriage_facts", JSON.stringify(state.triageFacts));
+}
+
+function setPendingQuestion(question) {
+  state.pendingQuestion = question || "";
+  if (state.pendingQuestion) {
+    localStorage.setItem("medtriage_pending_question", state.pendingQuestion);
+  } else {
+    localStorage.removeItem("medtriage_pending_question");
+  }
+}
+
+function normalizeText(value) {
+  return value.toLowerCase().replace(/\s+/g, " ").trim();
+}
+
+function addAnswerToFacts(question, answer) {
+  if (!Array.isArray(state.triageFacts.answers)) {
+    state.triageFacts.answers = [];
+  }
+  state.triageFacts.answers.push({ question, answer });
+  state.triageFacts.answers = state.triageFacts.answers.slice(-12);
+}
+
+function parsePainLevel(answer) {
+  const match = answer.match(/\b(10|[1-9])\b/);
+  return match ? Number(match[1]) : null;
+}
+
+function parseAgeSex(answer) {
+  const normalized = normalizeText(answer);
+  const ageMatch = answer.match(/\b(\d{1,3})\b/);
+  const age = ageMatch ? Number(ageMatch[1]) : null;
+  let sex = "";
+  if (/(female|woman|girl|feminino|feminina)\b/.test(normalized)) {
+    sex = "female";
+  } else if (/(male|man|boy|masculino|masculina)\b/.test(normalized)) {
+    sex = "male";
+  } else if (/\bf\b/.test(normalized)) {
+    sex = "female";
+  } else if (/\bm\b/.test(normalized)) {
+    sex = "male";
+  }
+  return { age, sex };
+}
+
+function updateTriageFactsFromAnswer(question, answer) {
+  const cleanAnswer = answer.trim();
+  if (!cleanAnswer) {
+    return;
+  }
+
+  addAnswerToFacts(question, cleanAnswer);
+
+  const q = normalizeText(question);
+  if (q.includes("how long") || q.includes("duration")) {
+    state.triageFacts.duration = cleanAnswer;
+  }
+  if (q.includes("pain level") || q.includes("scale")) {
+    const level = parsePainLevel(cleanAnswer);
+    if (level !== null) {
+      state.triageFacts.pain_level = level;
+    }
+    state.triageFacts.pain_level_text = cleanAnswer;
+  }
+  if (q.includes("what happened") || q.includes("cause") || q.includes("trigger")) {
+    state.triageFacts.pain_cause = cleanAnswer;
+  }
+  if (q.includes("age") && (q.includes("sex") || q.includes("gender"))) {
+    const { age, sex } = parseAgeSex(cleanAnswer);
+    if (age) {
+      state.triageFacts.age = age;
+    }
+    if (sex) {
+      state.triageFacts.sex = sex;
+    }
+    state.triageFacts.demographics_text = cleanAnswer;
+  }
+  if (q.includes("location") || q.includes("front") || q.includes("back") || q.includes("side")) {
+    state.triageFacts.pain_location = cleanAnswer;
+  }
+  if (q.includes("swelling") || q.includes("trauma") || q.includes("bearing weight") || q.includes("difficulty")) {
+    if (!Array.isArray(state.triageFacts.secondary_symptoms)) {
+      state.triageFacts.secondary_symptoms = [];
+    }
+    state.triageFacts.secondary_symptoms.push(cleanAnswer);
+    state.triageFacts.secondary_symptoms = state.triageFacts.secondary_symptoms.slice(-6);
+  }
+
+  persistTriageFacts();
+}
+
+function ensureChiefComplaint(report) {
+  if (!state.triageFacts.chief_complaint) {
+    state.triageFacts.chief_complaint = report.trim();
+    persistTriageFacts();
+  }
+}
+
 async function fetchJson(url, options) {
   const response = await fetch(url, options);
   const contentType = response.headers.get("content-type") || "";
@@ -242,6 +353,7 @@ async function submitTriageMessage(report) {
   const body = {
     report,
     conversation_history: buildHistoryContext(),
+    triage_facts: state.triageFacts,
   };
 
   const headers = {
@@ -318,6 +430,12 @@ async function handleComposerSubmit(event) {
     return;
   }
 
+  if (state.pendingQuestion) {
+    updateTriageFactsFromAnswer(state.pendingQuestion, report);
+    setPendingQuestion("");
+  }
+  ensureChiefComplaint(report);
+
   addConversationTurn("user", report);
   addTextMessage("user", report);
   messageInput.value = "";
@@ -343,6 +461,11 @@ async function handleComposerSubmit(event) {
 
     const assistantSummary = response.patient_message || response.message || response.status;
     addConversationTurn("assistant", assistantSummary);
+    if (Array.isArray(response.nurse_questions) && response.nurse_questions.length > 0) {
+      setPendingQuestion(response.nurse_questions[0]);
+    } else {
+      setPendingQuestion("");
+    }
   } catch (error) {
     addTextMessage("system", `Erro ao comunicar com a API: ${error.message}`);
   } finally {
@@ -399,6 +522,9 @@ function bindEvents() {
   clearChatButton.addEventListener("click", () => {
     state.conversation = [];
     localStorage.removeItem("medtriage_conversation");
+    state.triageFacts = {};
+    localStorage.removeItem("medtriage_facts");
+    setPendingQuestion("");
     initializeChat();
   });
   document.querySelectorAll(".prompt-chip").forEach((chip) => {

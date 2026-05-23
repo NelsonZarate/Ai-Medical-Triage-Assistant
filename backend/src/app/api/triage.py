@@ -1,6 +1,7 @@
 from fastapi import HTTPException, APIRouter, Depends
 from pydantic import BaseModel
 from typing import Optional
+import json
 from app.agents.crew import (
     run_safety_check, 
     run_nurse_triage, 
@@ -32,9 +33,22 @@ def _select_next_question(questions: list[str], conversation_history: Optional[s
 
     return questions[0]
 
+
+def _compact_history(history: str, max_lines: int = 6, max_chars: int = 800) -> str:
+    if not history:
+        return ""
+    lines = [line.strip() for line in history.splitlines() if line.strip()]
+    if max_lines:
+        lines = lines[-max_lines:]
+    compact = "\n".join(lines)
+    if max_chars and len(compact) > max_chars:
+        compact = compact[-max_chars:]
+    return compact
+
 class PatientInput(BaseModel):
     report: str
     conversation_history: Optional[str] = ""
+    triage_facts: Optional[dict] = None
 
 @router.get("/health", tags=["Health"])
 async def health_check():
@@ -44,7 +58,19 @@ async def health_check():
 async def start_triage(data: PatientInput, db: Session = Depends(get_db)):
     try:
  
-        full_context = f"Conversation History: {data.conversation_history}\nPatient's New Reply: {data.report}" if data.conversation_history else data.report
+        facts_prefix = ""
+        if data.triage_facts:
+            try:
+                facts_payload = json.dumps(data.triage_facts, ensure_ascii=False)
+            except (TypeError, ValueError):
+                facts_payload = str(data.triage_facts)
+            facts_prefix = f"Structured triage facts: {facts_payload}\n"
+
+        compact_history = _compact_history(data.conversation_history or "")
+        if compact_history:
+            full_context = f"{facts_prefix}Conversation History: {compact_history}\nPatient's New Reply: {data.report}"
+        else:
+            full_context = f"{facts_prefix}Patient's New Reply: {data.report}"
 
   
         safety_data = run_safety_check(full_context)
