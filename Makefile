@@ -43,7 +43,7 @@ install:
 	@echo "📦 Instalando dependências..."
 	@uv sync
 
-setup: check-uv venv env install 
+setup: check-uv env install 
 	@echo "✅ Projeto configurado"
 
 dev: up logs
