@@ -12,7 +12,7 @@ class NurseSummary(BaseModel):
     secondary_symptoms: List[str] = Field(default_factory=list, description="Additional symptoms described by the patient.")
     red_flags: bool = Field(..., description="True if there are high-risk signs (e.g., severe shortness of breath, crushing chest pain, profuse bleeding).")
     needs_more_info: bool = Field(..., description="True if crucial information is missing (e.g., duration, pain level, cause of pain, age, or gender).")
-    questions_for_patient: List[str] = Field(default_factory=list, description="List of 1 to 3 direct questions to ask the patient if needs_more_info is True.")
+    questions_for_patient: List[str] = Field(default_factory=list, description="List of 1 direct question to ask the patient if needs_more_info is True.")
 
 class SafetyCheck(BaseModel):
     is_emergency: bool = Field(..., description="True if life-threatening symptoms are detected (e.g., crushing chest pain, stroke signs, severe bleeding).")

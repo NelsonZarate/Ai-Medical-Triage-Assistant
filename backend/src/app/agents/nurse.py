@@ -42,7 +42,7 @@ def get_triage_task(patient_report: str) -> Task:
         - Attempt to fill out the NurseSummary schema with the provided text.
         - Evaluate if you have enough information for a doctor to make a safe hypothesis.
         - For a symptom like "my knee hurts", you should usually ask about: exact location, duration, pain intensity, trigger/cause, age, sex/gender, swelling, trauma, and whether the patient can bear weight or move the joint.
-        - IF crucial data is missing: Set `needs_more_info` to True, and write 1 to 5 direct questions in clear, simple English in the `questions_for_patient` array.
+        - IF crucial data is missing: Set `needs_more_info` to True, and write exactly 1 direct question in clear, simple English in the `questions_for_patient` array.
         - Prioritize the most useful missing questions first, and do not repeat information already provided.
         - IF you have all the basic data needed: Set `needs_more_info` to False and leave `questions_for_patient` empty.
         """,

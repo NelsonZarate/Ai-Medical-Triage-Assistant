@@ -13,6 +13,25 @@ from sqlalchemy.orm import Session
 
 router = APIRouter()
 
+
+def _normalize_question(text: str) -> str:
+    return " ".join(text.lower().split())
+
+
+def _select_next_question(questions: list[str], conversation_history: Optional[str]) -> Optional[str]:
+    if not questions:
+        return None
+    if not conversation_history:
+        return questions[0]
+
+    history = _normalize_question(conversation_history)
+    for question in questions:
+        normalized = _normalize_question(question)
+        if normalized and normalized not in history:
+            return question
+
+    return questions[0]
+
 class PatientInput(BaseModel):
     report: str
     conversation_history: Optional[str] = ""
@@ -40,10 +59,22 @@ async def start_triage(data: PatientInput, db: Session = Depends(get_db)):
         
 
         if nurse_data.get("needs_more_info"):
+            questions = nurse_data.get("questions_for_patient", [])
+            if not isinstance(questions, list):
+                questions = []
+
+            next_question = _select_next_question(questions, data.conversation_history)
+            if next_question:
+                nurse_questions = [next_question]
+                message = f"Triage question: {next_question}"
+            else:
+                nurse_questions = []
+                message = "I need more information to continue. Please detail symptoms, duration, intensity, and cause."
+
             return {
                 "status": "AWAITING_USER_REPLY",
-                "nurse_questions": nurse_data.get("questions_for_patient", []),
-                "message": "The triage nurse needs a bit more information before passing you to the doctor."
+                "nurse_questions": nurse_questions,
+                "message": message
             }
 
         doctor_data = run_doctor_diagnosis(nurse_data)
