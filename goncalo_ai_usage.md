@@ -7,3 +7,5 @@ Ajuda na criaçao de um fluxo logico dos agentes, quais devem atuar primeiro, po
 Ajuda na funcao da nurse realizar perguntas 1 a 1 para obter mais informacoes do pacienteº
 
 Criacao das descriptions apenas das classes em schemas.py
+
+Ajuda na criação de commits para ter commits mais faceis de ler e identificar
