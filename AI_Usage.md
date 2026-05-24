@@ -5,7 +5,7 @@ In accordance with the transparency-over-prohibition stance on AI use, this docu
 ---
 
 **GitHub Copilot / ChatGPT**
-*   **Documentation (`README.md`, `IA_Usage.md`):** Used AI to assist in drafting, structuring, and polishing the main project documentation, ensuring clear explanations of the system's architecture and usage.
+*   **Documentation (`README.md`, `AI_Usage.md`):** Used AI to assist in drafting, structuring, and polishing the main project documentation, ensuring clear explanations of the system's architecture and usage.
 *   **Contribution Guidelines (`CONTRIBUTING.md`):** Used AI for the documentation and creation of the `CONTRIBUTING.md` file, generating a standard and comprehensive guide for future contributors.
 *   **Docker Troubleshooting:** Consulted AI to help diagnose and resolve issues encountered while setting up Docker and Docker Compose containerization for the project.
 *   **Initial Task Development:** Employed AI to assist with scaffolding the initial project structure and developing the foundational tasks, helping to accelerate the setup phase of the backend and AI agent integration.
@@ -17,6 +17,7 @@ In accordance with the transparency-over-prohibition stance on AI use, this docu
 * **Commit Messages:** Assisted in generating clean, readable, and easily identifiable commit messages.
 * **Frontend Development:** Fully created the structure and logic of the frontend interface.
 * **Token Optimization:** Assisted in creating the function to compact the conversation history sent to the AI API, optimizing and reducing token usage.
+* **Testing (`pytest`):** Utilized AI to help draft unit and integration tests, ensuring robust validation of the active triage flows and API endpoints.
 
 ---
 
