@@ -42,5 +42,5 @@ class MedicationSafetyCheck(BaseModel):
     allergy_warnings: str = Field(..., description="Mandatory warning text reminding the patient to check for personal allergies before taking any OTC medication.")
     patient_friendly_response: str = Field(
         ..., 
-        description="The final, empathetic, and easy-to-understand message written directly to the patient in Portuguese. It must first address the recommended safe OTC medication, then explain the possible conditions in simple terms, and end with the required safety warnings."
+        description="The final, empathetic, and easy-to-understand message written directly to the patient in English. It must first address the recommended safe OTC medication, then explain the possible conditions in simple terms, and end with the required safety warnings."
     )

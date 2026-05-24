@@ -3,13 +3,13 @@
 ## 📖 Brief Report
 
 ### What the project does
-The **AI Medical Triage Assistant** is a backend system designed to simulate a preliminary medical triage workflow. It uses **CrewAI** to coordinate a team of specialized AI agents (Nurse, Doctor, Safety, Medication, RAG) that analyze a patient's symptoms, verify the emergency level, prompt for additional information if needed, and eventually provide a safe, AI-assisted diagnosis. 
+The **AI Medical Triage Assistant** is a backend system designed to simulate a preliminary medical triage workflow. It uses **CrewAI** to coordinate a team of specialized AI agents (Doctor, Safety, Medication, RAG) that analyze a patient's symptoms, verify the emergency level, and provide a safe, AI-assisted diagnosis. The question-asking phase is now deterministic to avoid repeated questions and reduce LLM calls.
 
 The backend exposes these capabilities via a RESTful **FastAPI** service, integrating a persistent **PostgreSQL** database to store session data safely using SQLAlchemy and Alembic. The project includes a seamless frontend interface built with pure HTML/CSS/JS served via Nginx.
 
 ### Implementation Challenges & Solutions
 *(Note: You can adapt these points to better reflect your personal challenges during development)*
-1. **AI Agent Coordination:** Managing the workflow between multiple agents (Ensure Safety -> Nurse Triage -> Doctor Diagnosis -> Medication) and maintaining predictable outputs from LLMs was challenging. *Solution:* Built strict role-based prompts in CrewAI and added a dedicated `Safety Agent` and `RAG Validation` step to safeguard the response before returning to the user.
+1. **AI Agent Coordination:** Managing the workflow between multiple agents (Ensure Safety -> Triage -> Doctor Diagnosis -> Medication) and maintaining predictable outputs from LLMs was challenging. *Solution:* Moved the question-asking phase to deterministic rules and removed the Nurse agent from runtime calls to reduce token pressure, avoid rate-limit crashes, and prevent repeated questions. The Safety Agent and RAG Validation steps remain as safeguards.
 2. **Containerization Networking:** Making the Frontend, FastAPI backend, and PostgreSQL database talk to each other correctly inside Docker. *Solution:* Organized a shared network in `docker-compose.yaml` and used environment variables to dynamically resolve internal container hosts.
 3. **Database Migrations:** Handling state changes and tracking triage sessions securely. *Solution:* Integrated Alembic along with SQLAlchemy to handle structured schema changes robustly.
 
@@ -18,7 +18,7 @@ The backend exposes these capabilities via a RESTful **FastAPI** service, integr
 ## 🏗️ System Architecture
 
 * **Backend Framework:** FastAPI (Python 3.12)
-* **AI Orchestration:** CrewAI (with several specialized agents)
+* **AI Orchestration:** CrewAI (Doctor, Safety, Medication, RAG)
 * **Database:** PostgreSQL (with SQLAlchemy ORM + Alembic for migrations)
 * **Frontend:** Nginx serving plain HTML/JS/CSS
 * **Containerization:** Docker & Docker Compose
@@ -83,5 +83,5 @@ Here are some helpful commands available in the `Makefile`:
 
 ## 🤖 AI Usage
 
-For full details regarding the transparency and responsible use of AI in this project, please see the [IA_Usage.md](IA_Usage.md) file.
+For full details regarding the transparency and responsible use of AI in this project, please see the [AI_Usage.md](AI_Usage.md) file.
 

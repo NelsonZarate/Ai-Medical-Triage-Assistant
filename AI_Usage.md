@@ -17,6 +17,7 @@ In accordance with the transparency-over-prohibition stance on AI use, this docu
 * **Commit Messages:** Assisted in generating clean, readable, and easily identifiable commit messages.
 * **Frontend Development:** Fully created the structure and logic of the frontend interface.
 * **Token Optimization:** Assisted in creating the function to compact the conversation history sent to the AI API, optimizing and reducing token usage.
+* **Deterministic Triage Decision:** AI guidance was used to remove the Nurse agent from runtime and replace the question-asking phase with deterministic rules. This change was recommended to prevent repeated questions, reduce LLM calls, and eliminate rate-limit crashes caused by large context payloads.
 * **Testing (`pytest`):** Utilized AI to help draft unit and integration tests, ensuring robust validation of the active triage flows and API endpoints.
 
 ---

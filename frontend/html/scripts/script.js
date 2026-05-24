@@ -206,13 +206,14 @@ function buildResponseContent(data) {
     responseGrid.appendChild(safetySection);
   }
 
-  if (data.pharmacological_safety && typeof data.pharmacological_safety === "object") {
+  const medicationText = data.pharmacological_safety?.patient_friendly_response;
+  if (medicationText && data.patient_message !== medicationText) {
     const medSection = document.createElement("section");
     medSection.className = "response-section";
     const title = document.createElement("h3");
     title.textContent = "Safety de medicação";
     const details = document.createElement("p");
-    details.textContent = data.pharmacological_safety.patient_friendly_response || "Sem recomendações adicionais.";
+    details.textContent = medicationText;
     medSection.append(title, details);
     responseGrid.appendChild(medSection);
   }
@@ -223,8 +224,14 @@ function buildResponseContent(data) {
 
 function buildHistoryContext() {
   return state.conversation
-    .slice(-10)
-    .map((turn) => `${turn.role === "user" ? "Patient" : "Assistant"}: ${turn.content}`)
+    .filter((turn) => turn.role === "user" || turn.role === "assistant")
+    .slice(-6)
+    .map((turn) => {
+      const label = turn.role === "user" ? "Patient" : "Assistant";
+      const text = compactText(turn.content, 180);
+      return text ? `${label}: ${text}` : "";
+    })
+    .filter(Boolean)
     .join("\n");
 }
 
@@ -235,7 +242,16 @@ function setComposerBusy(isBusy) {
 
 function addConversationTurn(role, content) {
   state.conversation.push({ role, content });
+  state.conversation = state.conversation.slice(-30);
   localStorage.setItem("medtriage_conversation", JSON.stringify(state.conversation));
+}
+
+function compactText(value, maxChars = 180) {
+  const normalized = String(value || "").replace(/\s+/g, " ").trim();
+  if (!maxChars || normalized.length <= maxChars) {
+    return normalized;
+  }
+  return `${normalized.slice(0, maxChars - 3)}...`;
 }
 
 function persistTriageFacts() {
@@ -260,7 +276,7 @@ function addAnswerToFacts(question, answer) {
     state.triageFacts.answers = [];
   }
   state.triageFacts.answers.push({ question, answer });
-  state.triageFacts.answers = state.triageFacts.answers.slice(-12);
+  state.triageFacts.answers = state.triageFacts.answers.slice(-8);
 }
 
 function parsePainLevel(answer) {
@@ -317,7 +333,14 @@ function updateTriageFactsFromAnswer(question, answer) {
     }
     state.triageFacts.demographics_text = cleanAnswer;
   }
-  if (q.includes("location") || q.includes("front") || q.includes("back") || q.includes("side")) {
+  if (
+    q.includes("location") ||
+    q.includes("located") ||
+    q.includes("where") ||
+    q.includes("front") ||
+    q.includes("back") ||
+    q.includes("side")
+  ) {
     state.triageFacts.pain_location = cleanAnswer;
   }
   if (q.includes("swelling") || q.includes("trauma") || q.includes("bearing weight") || q.includes("difficulty")) {
@@ -353,7 +376,7 @@ async function submitTriageMessage(report) {
   const body = {
     report,
     conversation_history: buildHistoryContext(),
-    triage_facts: state.triageFacts,
+    triage_facts: buildTriageFactsPayload(),
   };
 
   const headers = {
@@ -369,6 +392,46 @@ async function submitTriageMessage(report) {
     headers,
     body: JSON.stringify(body),
   });
+}
+
+function buildTriageFactsPayload() {
+  const facts = state.triageFacts || {};
+  const payload = {};
+  const allowedKeys = [
+    "chief_complaint",
+    "pain_location",
+    "duration",
+    "pain_level",
+    "pain_level_text",
+    "pain_cause",
+    "age",
+    "sex",
+    "demographics_text",
+    "secondary_symptoms",
+  ];
+
+  allowedKeys.forEach((key) => {
+    const value = facts[key];
+    if (value === undefined || value === null || value === "") {
+      return;
+    }
+    if (Array.isArray(value)) {
+      payload[key] = value.slice(-4).map((item) => compactText(item, 120));
+    } else if (typeof value === "string") {
+      payload[key] = compactText(value, 120);
+    } else {
+      payload[key] = value;
+    }
+  });
+
+  if (Array.isArray(facts.answers) && facts.answers.length > 0) {
+    payload.answers = facts.answers.slice(-6).map((entry) => ({
+      question: compactText(entry.question || "", 120),
+      answer: compactText(entry.answer || "", 120),
+    }));
+  }
+
+  return payload;
 }
 
 async function handleAuthSubmit(event) {

@@ -1,28 +1,25 @@
 from crewai import Crew, Process
 from app.agents.safety import safety_agent, get_safety_task
-from app.agents.nurse import triage_nurse, get_triage_task
 from app.agents.doctor import diagnostic_doctor, get_diagnosis_task
 from app.agents.rag import rag_agent, get_rag_task
 from app.agents.medication import medication_agent, get_medication_task
 import json
 
 
-def _ask_follow_up_questions(questions: list[str]) -> dict:
-    answers = []
-    for question in questions:
-        answer = input(f"{question} ").strip()
-        if answer:
-            answers.append(f"{question} {answer}")
+def _build_nurse_summary_from_report(report: str) -> dict:
     return {
-        "follow_up_answers": answers,
+        "chief_complaint": report,
+        "pain_location": None,
+        "duration": None,
+        "pain_level": None,
+        "age": None,
+        "sex": None,
+        "pain_cause": None,
+        "secondary_symptoms": [],
+        "red_flags": False,
+        "needs_more_info": False,
+        "questions_for_patient": [],
     }
-
-
-def _build_follow_up_context(initial_report: str, follow_up_payload: dict) -> str:
-    return (
-        f"Initial patient report: {initial_report}\n"
-        f"Follow-up answers: {json.dumps(follow_up_payload, ensure_ascii=False)}"
-    )
 
 
 def run_safety_check(patient_report: str):
@@ -35,18 +32,6 @@ def run_safety_check(patient_report: str):
     )
     
     result = safety_crew.kickoff()
-    return json.loads(result.raw)
-
-def run_nurse_triage(patient_report: str):
-    triage_task = get_triage_task(patient_report)
-    
-    nurse_crew = Crew(
-        agents=[triage_nurse],
-        tasks=[triage_task],
-        process=Process.sequential 
-    )
-    
-    result = nurse_crew.kickoff()
     return json.loads(result.raw)
 
 def run_doctor_diagnosis(nurse_data: dict):
@@ -89,35 +74,8 @@ if __name__ == "__main__":
             safety_result = run_safety_check(patient_input)
             print("Safety Result:", safety_result)
             
-            print("\n📋 2. Starting nurse triage...")
-            triage_context = patient_input
-            triage_result = None
-
-            for round_idx in range(3):
-                triage_result = run_nurse_triage(triage_context)
-
-                if not triage_result.get("needs_more_info"):
-                    break
-
-                questions = triage_result.get("questions_for_patient", [])
-                if not questions:
-                    break
-
-                print("\nThe nurse needs more information before continuing:")
-                for q in questions:
-                    print(f"- {q}")
-
-                follow_up_payload = _ask_follow_up_questions(questions)
-                triage_context = _build_follow_up_context(triage_context, follow_up_payload)
-
-                if round_idx < 2:
-                    print("\n🔁 Re-running triage with additional answers...")
-
-            if triage_result is None or triage_result.get("needs_more_info"):
-                print("\n❌ Still missing information after follow-up questions.")
-                print("Pending questions:", [] if triage_result is None else triage_result.get("questions_for_patient", []))
-                raise ValueError("Triage incomplete after follow-up.")
-
+            print("\n📋 2. Building nurse summary...")
+            triage_result = _build_nurse_summary_from_report(patient_input)
             print("Triage Result:", triage_result)
             
             print("\n👨‍⚕️ 3. Starting doctor diagnosis...")
