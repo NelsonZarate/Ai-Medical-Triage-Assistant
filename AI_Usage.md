@@ -4,7 +4,7 @@ In accordance with the transparency-over-prohibition stance on AI use, this docu
 
 ---
 
-**GitHub Copilot / ChatGPT**
+**GitHub Copilot / ChatGPT /Gemini**
 *   **Documentation (`README.md`, `AI_Usage.md`):** Used AI to assist in drafting, structuring, and polishing the main project documentation, ensuring clear explanations of the system's architecture and usage.
 *   **Contribution Guidelines (`CONTRIBUTING.md`):** Used AI for the documentation and creation of the `CONTRIBUTING.md` file, generating a standard and comprehensive guide for future contributors.
 *   **Docker Troubleshooting:** Consulted AI to help diagnose and resolve issues encountered while setting up Docker and Docker Compose containerization for the project.
