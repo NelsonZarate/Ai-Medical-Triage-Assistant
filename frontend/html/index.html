@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="AI Medical Triage Assistant - a clinical interface for AI-assisted medical triage."
+    />
+    <title>AI Medical Triage Assistant</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles/styles.css" />
+    <script defer src="scripts/script.js"></script>
+  </head>
+  <body>
+    <div class="background-orb orb-a"></div>
+    <div class="background-orb orb-b"></div>
+    <div class="background-grid"></div>
+
+    <header class="topbar">
+      <a class="brand" href="#">
+        <span class="brand-mark">+</span>
+        <span>
+          <strong>MedTriage AI</strong>
+          <small>Clinical assistant</small>
+        </span>
+      </a>
+
+      <nav class="topbar-actions" aria-label="Ações da conta">
+        <span class="api-pill" id="apiStatus">API online</span>
+        <span class="session-pill" id="sessionPill">Guest mode</span>
+        <button class="ghost-button" id="openSignIn" type="button">Sign in</button>
+        <button class="primary-button" id="openSignUp" type="button">Sign up</button>
+        <button class="ghost-button hidden" id="signOutButton" type="button" style="display: none;">Sign out</button>
+      </nav>
+    </header>
+
+    <main class="app-shell">
+      <section class="hero-card">
+        <p class="eyebrow">AI medical triage assistant</p>
+        <h1>Clear, patient-centered clinical triage, ready for real conversations.</h1>
+          <p class="hero-copy">
+            Describe symptoms, duration, severity and warning signs. The AI responds with safety
+            guidance, recommended disposition, and follow-up questions when more information is needed.
+          </p>
+      </section>
+
+      <section class="chat-card" aria-label="Medical triage chat">
+        <div class="chat-header">
+          <div>
+            <p class="chat-title">Clinical triage chat</p>
+          </div>
+          <div class="chat-header-actions">
+            <button class="soft-button" id="clearChat" type="button">Clear</button>
+          </div>
+        </div>
+
+        <div class="message-list" id="messageList" aria-live="polite"></div>
+
+        <div class="quick-prompts" aria-label="Quick prompts">
+          <button class="prompt-chip" type="button" data-prompt="I have chest pain for 20 minutes and feel short of breath.">Chest pain</button>
+          <button class="prompt-chip" type="button" data-prompt="I have fever, cough and sore throat for 3 days.">Fever and cough</button>
+          <button class="prompt-chip" type="button" data-prompt="I have severe abdominal pain after eating with nausea.">Abdominal pain</button>
+          <button class="prompt-chip" type="button" data-prompt="I need help determining if my symptoms are urgent.">Assess urgency</button>
+        </div>
+
+        <form class="composer" id="composerForm">
+          <label class="sr-only" for="messageInput">Message</label>
+          <textarea
+            id="messageInput"
+            rows="2"
+            placeholder="Describe your symptoms, duration, and what you're concerned about..."
+          ></textarea>
+          <button class="send-button" type="submit">
+            Send
+            <span>↗</span>
+          </button>
+        </form>
+
+        <p class="safety-note">
+          This interface does not replace in-person clinical assessment. In critical situations, contact emergency services.
+        </p>
+      </section>
+    </main>
+
+    <div class="modal-backdrop hidden" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+      <div class="auth-modal">
+        <button class="modal-close" id="closeAuthModal" type="button" aria-label="Close">×</button>
+        <div class="auth-header">
+          <p class="eyebrow">Account access</p>
+          <h2 id="authTitle">Create your clinic profile</h2>
+          <p id="authDescription">Use a secure account to keep your triage sessions organized.</p>
+        </div>
+
+        <div class="auth-tabs" role="tablist" aria-label="Authentication">
+          <button class="tab-button active" id="signUpTab" type="button" role="tab" aria-selected="true">Sign up</button>
+          <button class="tab-button" id="signInTab" type="button" role="tab" aria-selected="false">Sign in</button>
+        </div>
+
+        <form class="auth-form" id="authForm">
+          <div class="field-group" id="nameFieldGroup">
+            <label for="nameInput">Full name</label>
+            <input id="nameInput" type="text" autocomplete="name" placeholder="Jane Doe" />
+          </div>
+          <div class="field-group">
+            <label for="emailInput">Email</label>
+            <input id="emailInput" type="email" autocomplete="email" placeholder="jane@clinic.com" />
+          </div>
+          <div class="field-group">
+            <label for="passwordInput">Password</label>
+            <input id="passwordInput" type="password" autocomplete="current-password" placeholder="••••••••" />
+          </div>
+          <button class="primary-button auth-submit" id="authSubmit" type="submit">Create account</button>
+        </form>
+
+        <p class="auth-feedback" id="authFeedback"></p>
+      </div>
+    </div>
+  </body>
+</html>
