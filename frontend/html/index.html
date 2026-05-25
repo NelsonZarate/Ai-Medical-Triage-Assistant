@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="pt-PT">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="AI Medical Triage Assistant - uma interface clínica para triagem médica assistida por IA."
+      content="AI Medical Triage Assistant - a clinical interface for AI-assisted medical triage."
     />
     <title>AI Medical Triage Assistant</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -43,14 +43,14 @@
     <main class="app-shell">
       <section class="hero-card">
         <p class="eyebrow">AI medical triage assistant</p>
-        <h1>Triagem clínica clara, centrada e pronta para conversas reais.</h1>
-        <p class="hero-copy">
-          Descreve sintomas, duração, intensidade e sinais de alarme. A IA responde com segurança,
-          encaminhamento e perguntas adicionais quando faltar informação.
-        </p>
+        <h1>Clear, patient-centered clinical triage, ready for real conversations.</h1>
+          <p class="hero-copy">
+            Describe symptoms, duration, severity and warning signs. The AI responds with safety
+            guidance, recommended disposition, and follow-up questions when more information is needed.
+          </p>
       </section>
 
-      <section class="chat-card" aria-label="Chat de triagem médica">
+      <section class="chat-card" aria-label="Medical triage chat">
         <div class="chat-header">
           <div>
             <p class="chat-title">Clinical triage chat</p>
@@ -62,19 +62,19 @@
 
         <div class="message-list" id="messageList" aria-live="polite"></div>
 
-        <div class="quick-prompts" aria-label="Sugestões rápidas">
-          <button class="prompt-chip" type="button" data-prompt="Tenho dor no peito há 20 minutos e sinto falta de ar.">Dor no peito</button>
-          <button class="prompt-chip" type="button" data-prompt="Estou com febre, tosse e dor de garganta há 3 dias.">Febre e tosse</button>
-          <button class="prompt-chip" type="button" data-prompt="Tenho dor abdominal forte depois de comer, com náuseas.">Dor abdominal</button>
-          <button class="prompt-chip" type="button" data-prompt="Preciso de ajuda para perceber se os meus sintomas são urgentes.">Avaliar urgência</button>
+        <div class="quick-prompts" aria-label="Quick prompts">
+          <button class="prompt-chip" type="button" data-prompt="I have chest pain for 20 minutes and feel short of breath.">Chest pain</button>
+          <button class="prompt-chip" type="button" data-prompt="I have fever, cough and sore throat for 3 days.">Fever and cough</button>
+          <button class="prompt-chip" type="button" data-prompt="I have severe abdominal pain after eating with nausea.">Abdominal pain</button>
+          <button class="prompt-chip" type="button" data-prompt="I need help determining if my symptoms are urgent.">Assess urgency</button>
         </div>
 
         <form class="composer" id="composerForm">
-          <label class="sr-only" for="messageInput">Mensagem</label>
+          <label class="sr-only" for="messageInput">Message</label>
           <textarea
             id="messageInput"
             rows="2"
-            placeholder="Descreve os sintomas, a duração e o que te preocupa..."
+            placeholder="Describe your symptoms, duration, and what you're concerned about..."
           ></textarea>
           <button class="send-button" type="submit">
             Send
@@ -83,21 +83,21 @@
         </form>
 
         <p class="safety-note">
-          Esta interface não substitui avaliação clínica presencial. Em situações críticas, contacta os serviços de emergência.
+          This interface does not replace in-person clinical assessment. In critical situations, contact emergency services.
         </p>
       </section>
     </main>
 
     <div class="modal-backdrop hidden" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
       <div class="auth-modal">
-        <button class="modal-close" id="closeAuthModal" type="button" aria-label="Fechar">×</button>
+        <button class="modal-close" id="closeAuthModal" type="button" aria-label="Close">×</button>
         <div class="auth-header">
           <p class="eyebrow">Account access</p>
           <h2 id="authTitle">Create your clinic profile</h2>
           <p id="authDescription">Use a secure account to keep your triage sessions organized.</p>
         </div>
 
-        <div class="auth-tabs" role="tablist" aria-label="Autenticação">
+        <div class="auth-tabs" role="tablist" aria-label="Authentication">
           <button class="tab-button active" id="signUpTab" type="button" role="tab" aria-selected="true">Sign up</button>
           <button class="tab-button" id="signInTab" type="button" role="tab" aria-selected="false">Sign in</button>
         </div>
@@ -105,11 +105,11 @@
         <form class="auth-form" id="authForm">
           <div class="field-group" id="nameFieldGroup">
             <label for="nameInput">Full name</label>
-            <input id="nameInput" type="text" autocomplete="name" placeholder="Ana Silva" />
+            <input id="nameInput" type="text" autocomplete="name" placeholder="Jane Doe" />
           </div>
           <div class="field-group">
             <label for="emailInput">Email</label>
-            <input id="emailInput" type="email" autocomplete="email" placeholder="ana@clinic.pt" />
+            <input id="emailInput" type="email" autocomplete="email" placeholder="jane@clinic.com" />
           </div>
           <div class="field-group">
             <label for="passwordInput">Password</label>

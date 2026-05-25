@@ -153,9 +153,9 @@ function buildResponseContent(data) {
   const summarySection = document.createElement("section");
   summarySection.className = "response-section";
   const summaryTitle = document.createElement("h3");
-  summaryTitle.textContent = "Resposta";
+  summaryTitle.textContent = "Response";
   const summaryText = document.createElement("p");
-  summaryText.textContent = data.message || data.patient_message || "A resposta foi processada com sucesso.";
+  summaryText.textContent = data.message || data.patient_message || "The response was processed successfully.";
   summarySection.append(summaryTitle, summaryText);
   responseGrid.appendChild(summarySection);
 
@@ -163,9 +163,9 @@ function buildResponseContent(data) {
     const emergencySection = document.createElement("section");
     emergencySection.className = "response-section";
     const title = document.createElement("h3");
-    title.textContent = "Ação urgente";
+    title.textContent = "Emergency action";
     const text = document.createElement("p");
-    text.textContent = "Os sinais descritos parecem compatíveis com uma emergência. Contacta o 112/911 de imediato.";
+    text.textContent = "The described signs may indicate an emergency. Call emergency services (112/911) immediately.";
     emergencySection.append(title, text);
     responseGrid.appendChild(emergencySection);
   }
@@ -174,7 +174,7 @@ function buildResponseContent(data) {
     const nurseSection = document.createElement("section");
     nurseSection.className = "response-section";
     const title = document.createElement("h3");
-    title.textContent = "Perguntas de triagem";
+    title.textContent = "Triage questions";
     nurseSection.appendChild(title);
     nurseSection.appendChild(renderList(data.nurse_questions));
     responseGrid.appendChild(nurseSection);
@@ -184,7 +184,7 @@ function buildResponseContent(data) {
     const summarySectionDetail = document.createElement("section");
     summarySectionDetail.className = "response-section";
     const title = document.createElement("h3");
-    title.textContent = "Resumo clínico";
+    title.textContent = "Clinical summary";
     const summaryList = document.createElement("ul");
     Object.entries(data.triage_summary).forEach(([key, value]) => {
       const entry = document.createElement("li");
@@ -201,7 +201,7 @@ function buildResponseContent(data) {
     const title = document.createElement("h3");
     title.textContent = "Safety check";
     const details = document.createElement("p");
-    details.textContent = data.safety_check.reasoning || data.safety_check.recommended_action || "Sem detalhes adicionais.";
+    details.textContent = data.safety_check.reasoning || data.safety_check.recommended_action || "No additional details.";
     safetySection.append(title, details);
     responseGrid.appendChild(safetySection);
   }
@@ -211,7 +211,7 @@ function buildResponseContent(data) {
     const medSection = document.createElement("section");
     medSection.className = "response-section";
     const title = document.createElement("h3");
-    title.textContent = "Safety de medicação";
+    title.textContent = "Medication safety";
     const details = document.createElement("p");
     details.textContent = medicationText;
     medSection.append(title, details);
@@ -443,12 +443,12 @@ async function handleAuthSubmit(event) {
   const name = nameInput.value.trim();
 
   if (!email || !password || (state.authMode === "signup" && !name)) {
-    authFeedback.textContent = "Preenche os campos obrigatórios.";
+    authFeedback.textContent = "Please fill in the required fields.";
     return;
   }
 
   authSubmit.disabled = true;
-  authFeedback.textContent = "A processar...";
+  authFeedback.textContent = "Processing...";
 
   try {
     const isSignUp = state.authMode === "signup";
@@ -471,7 +471,7 @@ async function handleAuthSubmit(event) {
     state.email = email;
     localStorage.setItem("medtriage_email", email);
     setSessionBadge();
-    authFeedback.textContent = isSignUp ? "Conta criada com sucesso." : "Sessão iniciada com sucesso.";
+    authFeedback.textContent = isSignUp ? "Account created successfully." : "Signed in successfully.";
     setTimeout(closeAuthModal, 700);
   } catch (error) {
     authFeedback.textContent = error.message;
@@ -488,7 +488,7 @@ async function handleComposerSubmit(event) {
   }
 
   if (!state.token) {
-    authFeedback.textContent = "Faz login para enviar uma mensagem para a triagem.";
+    authFeedback.textContent = "Please sign in to submit a triage message.";
     openAuthModal("login");
     return;
   }
@@ -530,7 +530,7 @@ async function handleComposerSubmit(event) {
       setPendingQuestion("");
     }
   } catch (error) {
-    addTextMessage("system", `Erro ao comunicar com a API: ${error.message}`);
+    addTextMessage("system", `Error communicating with the API: ${error.message}`);
   } finally {
     setComposerBusy(false);
     messageInput.focus();
@@ -560,7 +560,7 @@ function initializeChat() {
     meta.textContent = "Triage AI";
     const body = document.createElement("div");
     body.className = "message-content";
-    body.textContent = "Olá. Descreve os sintomas, a duração, a intensidade e qualquer sinal de alarme. Vou devolver uma triagem clara e segura.";
+    body.textContent = "Hello. Describe your symptoms, duration, severity, and any warning signs. I'll provide a clear and safe triage.";
     welcome.append(meta, body);
     messageList.appendChild(welcome);
   } else {
