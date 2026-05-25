@@ -408,14 +408,6 @@ async def start_triage(data: PatientInput, db: Session = Depends(get_db)):
         compact_facts = _compact_triage_facts(facts_state)
         facts_context = f"Triage facts: {compact_facts}" if compact_facts else ""
 
-        compact_history = _compact_history(data.conversation_history or "")
-        context_parts = [
-            facts_context,
-            f"Recent Q/A: {compact_history}" if compact_history else "",
-            f"Latest reply: {report}",
-        ]
-        full_context = "\n".join([part for part in context_parts if part])
-
         safety_parts = [facts_context, f"Latest reply: {report}"]
         safety_context = "\n".join([part for part in safety_parts if part])
 
